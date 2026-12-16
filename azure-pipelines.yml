@@ -16,6 +16,6 @@ jobs:
   steps:
   # Scenario tests replace the placeholder with a unique error so a known issue can match it.
   - script: |
-      echo "##vso[task.logissue type=error]__RERUN_SCENARIO_ERROR__"
+      echo "##vso[task.logissue type=error]Build Insights rerun scenario failure bed2fbe2a0b94c0480f9f80acbea8a27"
       exit 1
     displayName: Fail with scenario error
