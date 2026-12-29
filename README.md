@@ -8,7 +8,7 @@ Stage A publishes one intentionally unmatched agent test failure and submits a
 different unmatched test to Helix. `HelixJobMonitor` uses the real pinned
 monitor to publish Helix results to Azure DevOps. Its `continueOnError`
 parameter defaults to `false`; set it to `true` to investigate the
-`SucceededWithIssues` variant. The agent test still fails the stage in either
+`SucceededWithIssues` variant. The agent test still fails the stage in eitherasd
 case. Stage B runs after stage A and holds the build open for 15 minutes.
 
 The test names and messages are intentionally distinct from the known-issue
