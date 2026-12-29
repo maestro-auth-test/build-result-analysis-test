@@ -1,9 +1,10 @@
+# Tests early failure reporting in Build Insights without Helix. Runs for PRs targeting this branch.
 trigger: none
 
 pr:
   branches:
     include:
-    - fixtures/known-issue-only
+    - fixtures/streaming-early-failure-no-helix
   paths:
     include:
     - '*'
@@ -15,21 +16,36 @@ pool:
   demands:
   - ImageOverride -equals build.azurelinux.3.amd64.open
 
-steps:
-- task: UseDotNet@2
-  displayName: Install .NET SDK
-  inputs:
-    packageType: sdk
-    useGlobalJson: true
+jobs:
+- job: FailFast
+  displayName: Fail fast with a test failure
+  steps:
+  - task: UseDotNet@2
+    displayName: Install .NET SDK
+    inputs:
+      packageType: sdk
+      useGlobalJson: true
+  - task: DotNetCoreCLI@2
+    displayName: Run failing test
+    inputs:
+      command: test
+      projects: src/StreamingFailure.Tests/StreamingFailure.Tests.csproj
+      publishTestResults: true
 
-- task: DotNetCoreCLI@2
-  displayName: Build test Projects
-  inputs:
-    command: build
-    projects: '**/*Tests.csproj'
+- job: FailLater
+  displayName: Fail later with a build error
+  steps:
+  - checkout: none
+  - script: |
+      sleep 180
+      echo "##vso[task.logissue type=error]Streaming fixture: unmatched build error"
+      exit 1
+    displayName: Wait 3 minutes and fail
 
-- task: DotNetCoreCLI@2
-  displayName: Run BuildResultAnalysisTests
-  inputs:
-    command: test
-    projects: '**/*BuildResultAnalysisTests.csproj'
+- job: Hold
+  displayName: Keep the build running
+  timeoutInMinutes: 20
+  steps:
+  - checkout: none
+  - script: sleep 900
+    displayName: Wait 15 minutes
